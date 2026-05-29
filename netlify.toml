@@ -1,0 +1,10 @@
+# Portfolio frontend — https://your-portfolio.netlify.app
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+# SPA-style fallback not needed for static portfolio

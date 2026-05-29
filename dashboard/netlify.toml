@@ -1,0 +1,6 @@
+# Admin dashboard — https://your-dashboard.netlify.app
+[build]
+  publish = "."
+
+# Optional: set API URL in Netlify UI or inject via script tag in index.html
+# <script>window.PORTFOLIO_API_URL = "https://portfolio-api.onrender.com";</script>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Login -->
+  <div id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon">OT</div>
+        <h1>Portfolio Admin</h1>
+        <p>Sign in to manage your portfolio</p>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required placeholder="admin@email.com" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+      <p class="login-hint">Use credentials from backend <code>.env</code> (ADMIN_EMAIL / ADMIN_PASSWORD)</p>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="appView" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">OT</div>
+        <div>
+          <span class="brand-title">Portfolio</span>
+          <span class="brand-sub">Admin Panel</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="home"><i class="fas fa-home"></i><span>Dashboard</span></a>
+        <a href="#" class="nav-item" data-page="analytics"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+        <a href="#" class="nav-item" data-page="projects"><i class="fas fa-folder-open"></i><span>Projects</span></a>
+        <a href="#" class="nav-item" data-page="messages"><i class="fas fa-envelope"></i><span>Messages</span><span class="nav-badge hidden" id="messagesBadge">0</span></a>
+        <a href="#" class="nav-item" data-page="clients"><i class="fas fa-users"></i><span>Clients</span></a>
+        <a href="#" class="nav-item" data-page="settings"><i class="fas fa-cog"></i><span>Settings</span></a>
+        <a href="../index.html" class="nav-item" target="_blank" rel="noopener"><i class="fas fa-globe"></i><span>View Portfolio</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="api-status" id="apiStatus"><span class="status-dot"></span><span>API</span></div>
+        <button class="btn btn-ghost btn-sm btn-block" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <div class="topbar-title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle">Overview</p>
+        </div>
+        <div class="topbar-search hidden" id="topbarSearch">
+          <i class="fas fa-search"></i>
+          <input type="search" id="searchInput" placeholder="Search...">
+        </div>
+        <div class="topbar-user">
+          <span id="adminName">Admin</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- HOME -->
+        <section class="page active" id="page-home">
+          <div class="stats-row" id="homeStats"></div>
+          <div class="grid-2">
+            <div class="card-panel">
+              <h3><i class="fas fa-chart-area"></i> Visits (7 days)</h3>
+              <canvas id="homeChart"></canvas>
+            </div>
+            <div class="card-panel">
+              <h3><i class="fas fa-fire"></i> Top Projects</h3>
+              <ul class="list-simple" id="homeTopProjects"></ul>
+            </div>
+          </div>
+          <div class="card-panel">
+            <h3><i class="fas fa-inbox"></i> Recent Messages</h3>
+            <div id="homeRecentMessages"></div>
+          </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="page" id="page-analytics">
+          <div class="stats-row" id="analyticsStats"></div>
+          <div class="grid-2">
+            <div class="card-panel"><h3>Daily Visits</h3><canvas id="dailyChart"></canvas></div>
+            <div class="card-panel"><h3>Weekly Traffic</h3><canvas id="weeklyChart"></canvas></div>
+          </div>
+          <div class="card-panel"><h3>Monthly Analytics</h3><canvas id="monthlyChart" height="80"></canvas></div>
+          <div class="grid-3">
+            <div class="card-panel"><h3>Devices</h3><canvas id="deviceChart"></canvas></div>
+            <div class="card-panel"><h3>Browsers</h3><canvas id="browserChart"></canvas></div>
+            <div class="card-panel"><h3>Traffic Sources</h3><canvas id="sourceChart"></canvas></div>
+          </div>
+          <div class="card-panel">
+            <h3>Last Visitors</h3>
+            <div class="table-responsive">
+              <table class="data-table"><thead><tr><th>Visitor</th><th>Device</th><th>Browser</th><th>Source</th><th>Time</th></tr></thead>
+              <tbody id="visitorsTable"></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="page" id="page-projects">
+          <div class="page-actions">
+            <button class="btn btn-primary" id="addProjectBtn"><i class="fas fa-plus"></i> Add Project</button>
+          </div>
+          <div class="state-panel" id="projectsLoading"><div class="spinner"></div><p>Loading...</p></div>
+          <div class="table-card hidden" id="projectsTableWrap">
+            <div class="table-responsive">
+              <table class="projects-table"><thead><tr><th>Project</th><th>Tech</th><th>Featured</th><th>Links</th><th>Actions</th></tr></thead>
+              <tbody id="projectsTableBody"></tbody></table>
+            </div>
+            <div class="projects-cards" id="projectsCards"></div>
+          </div>
+          <div class="state-panel hidden" id="projectsEmpty"><i class="fas fa-folder-open"></i><h3>No projects</h3><button class="btn btn-primary" id="emptyAddBtn">Add Project</button></div>
+        </section>
+
+        <!-- MESSAGES -->
+        <section class="page" id="page-messages">
+          <div class="filter-bar">
+            <select id="messageStatusFilter"><option value="">All statuses</option><option value="new">New</option><option value="read">Read</option><option value="replied">Replied</option></select>
+          </div>
+          <div id="messagesList" class="messages-list"></div>
+          <div class="state-panel hidden" id="messagesEmpty"><i class="fas fa-inbox"></i><h3>No messages</h3></div>
+        </section>
+
+        <!-- CLIENTS -->
+        <section class="page" id="page-clients">
+          <p class="page-desc">Client inquiries from hire form & bookings</p>
+          <div id="clientsList" class="messages-list"></div>
+          <div class="state-panel hidden" id="clientsEmpty"><i class="fas fa-users"></i><h3>No clients yet</h3></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page" id="page-settings">
+          <div class="card-panel">
+            <h3>API Configuration</h3>
+            <p class="text-muted">Current API: <code id="settingsApiUrl"></code></p>
+          </div>
+          <div class="card-panel">
+            <h3>Change Password</h3>
+            <form id="passwordForm" class="settings-form">
+              <div class="form-group"><label>Current Password</label><input type="password" id="currentPassword" required></div>
+              <div class="form-group"><label>New Password</label><input type="password" id="newPassword" required minlength="6"></div>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-key"></i> Update Password</button>
+            </form>
+          </div>
+          <div class="card-panel">
+            <h3>Email Notifications</h3>
+            <p class="text-muted">Configure <code>EMAIL_USER</code>, <code>EMAIL_PASS</code>, and <code>EMAIL_TO</code> in backend <code>.env</code>. Use a Gmail App Password.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Project Modal -->
+  <div class="modal" id="projectModal">
+    <div class="modal-overlay" data-close="projectModal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header"><h2 id="modalTitle">Add Project</h2><button class="modal-close" data-close="projectModal"><i class="fas fa-times"></i></button></div>
+      <form id="projectForm">
+        <input type="hidden" id="projectId">
+        <div class="form-grid">
+          <div class="form-group full"><label>Title *</label><input type="text" id="title" required maxlength="120"></div>
+          <div class="form-group full"><label>Description *</label><textarea id="description" required rows="3" maxlength="2000"></textarea></div>
+          <div class="form-group full">
+            <label>Image *</label>
+            <div class="image-upload-row">
+              <input type="file" id="imageFile" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+              <button type="button" class="btn btn-secondary" id="uploadImageBtn"><i class="fas fa-upload"></i> Upload</button>
+              <span class="text-muted">or paste URL</span>
+            </div>
+            <input type="text" id="image" required placeholder="Image URL">
+            <div class="image-preview hidden" id="imagePreview"><img id="previewImg" alt="Preview"></div>
+          </div>
+          <div class="form-group"><label>GitHub</label><input type="url" id="githubLink" placeholder="https://github.com/..."></div>
+          <div class="form-group"><label>Live Demo</label><input type="url" id="liveLink" placeholder="https://..."></div>
+          <div class="form-group full"><label>Technologies</label><input type="text" id="technologies" placeholder="React, Node.js, MongoDB"></div>
+          <div class="form-group checkbox-group"><label class="checkbox-label"><input type="checkbox" id="featured"> Featured</label></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="projectModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitProjectBtn"><i class="fas fa-save"></i> Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="deleteModal">
+    <div class="modal-overlay" data-close="deleteModal"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header"><h2>Delete Project</h2><button class="modal-close" data-close="deleteModal"><i class="fas fa-times"></i></button></div>
+      <p class="delete-text">Delete <strong id="deleteProjectName"></strong>?</p>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="deleteModal">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn"><i class="fas fa-trash"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="messageModal">
+    <div class="modal-overlay" data-close="messageModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header"><h2>Message Details</h2><button class="modal-close" data-close="messageModal"><i class="fas fa-times"></i></button></div>
+      <div id="messageDetail" class="message-detail"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="messageModal">Close</button>
+        <button class="btn btn-primary" id="markReadBtn">Mark as Read</button>
+        <button class="btn btn-danger" id="deleteMessageBtn"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Production: uncomment and set your Render API URL -->
+  <!-- <script>window.PORTFOLIO_API_URL = "https://portfolio-api.onrender.com";</script> -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
